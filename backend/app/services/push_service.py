@@ -14,11 +14,12 @@ logger = logging.getLogger(__name__)
 _executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="push")
 
 
-def queue(user_id, title, body, url="/", tag=None):
-    """Dodaje powiadomienie do wyslania po commicie biezacej transakcji (send_pending)."""
+def queue(user_id, title, body, url="/", tag=None, icon=None):
+    """Dodaje powiadomienie do wyslania po commicie biezacej transakcji (send_pending).
+    icon: sciezka ikony z frontend/public (None = domyslna ikona aplikacji w Service Workerze)."""
     if "pending_push" not in g:
         g.pending_push = []
-    g.pending_push.append({"user_id": user_id, "title": title, "body": body, "url": url, "tag": tag})
+    g.pending_push.append({"user_id": user_id, "title": title, "body": body, "url": url, "tag": tag, "icon": icon})
 
 
 def discard_pending():
@@ -57,7 +58,7 @@ def _send_batch(app, items):
 
 def _send_to_user(app, item):
     subscriptions = PushSubscription.query.filter_by(user_id=item["user_id"]).all()
-    payload = json.dumps({k: item[k] for k in ("title", "body", "url", "tag")})
+    payload = json.dumps({k: item[k] for k in ("title", "body", "url", "tag", "icon")})
     for sub in subscriptions:
         try:
             webpush(

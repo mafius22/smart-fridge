@@ -69,6 +69,7 @@ def test_high_alarm_once_with_hysteresis(app, fridge, user, pushes):
     db.session.commit()
     assert Alert.query.filter_by(kind="high", ended_at=None).count() == 0
     assert [p["title"].split(":")[0] for p in pushes] == ["ALARM", "OK"]
+    assert [p["icon"] for p in pushes] == ["/icons/alarm-high.png", "/icons/ok.png"]
 
 
 def test_old_or_out_of_order_readings_do_not_alarm(app, fridge, pushes):
@@ -90,6 +91,7 @@ def test_low_alarm_and_disabling_closes_silently(app, fridge, user, pushes):
     ingest_data(BOARD, _data((now - 60, 1.0)))
     db.session.commit()
     assert Alert.query.filter_by(kind="low", ended_at=None).count() == 1
+    assert pushes[0]["icon"] == "/icons/alarm-low.png"
 
     prefs = db.session.get(UserFridge, (user.id, fridge.id))
     prefs.notify_low = False
@@ -105,6 +107,7 @@ def test_sensor_error_fault(app, fridge, admin, user, pushes):
     db.session.commit()
     assert Alert.query.filter_by(kind="sensor_error", ended_at=None, user_id=None).count() == 1
     assert {p["user_id"] for p in pushes} == {admin.id, user.id}
+    assert {p["icon"] for p in pushes} == {"/icons/fault-sensor.png"}
 
     # Awaria otwiera sie od razu, ale zamyka dopiero po 10 min poprawnych odczytow
     ingest_data(BOARD, _data((now - 300, 4.0)))
@@ -208,6 +211,7 @@ def test_outage_summary(app, fridge, user, pushes):
     db.session.commit()
     assert len(pushes) == 1 and pushes[0]["title"].startswith("W CZASIE PRZERWY")
     assert "max 9.5" in pushes[0]["body"]
+    assert pushes[0]["icon"] == "/icons/outage.png"
     summary = Alert.query.filter_by(kind="high", end_reason="outage").one()
     assert summary.ended_at is not None and summary.value == 9.5
 

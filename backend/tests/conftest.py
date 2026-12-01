@@ -38,8 +38,8 @@ def pushes(monkeypatch):
     """Zbiera powiadomienia zamiast je wysylac."""
     from app.services import push_service
     sent = []
-    monkeypatch.setattr(push_service, "queue", lambda user_id, title, body, url="/", tag=None: sent.append(
-        {"user_id": user_id, "title": title, "body": body, "tag": tag}
+    monkeypatch.setattr(push_service, "queue", lambda user_id, title, body, url="/", tag=None, icon=None: sent.append(
+        {"user_id": user_id, "title": title, "body": body, "tag": tag, "icon": icon}
     ))
     return sent
 

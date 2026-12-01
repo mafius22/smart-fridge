@@ -1,4 +1,4 @@
-// Powiadomienia push z backendu: {title, body, url, tag}
+// Powiadomienia push z backendu: {title, body, url, tag, icon}
 
 self.addEventListener('push', (event) => {
   let data = { title: 'Smart Fridge', body: 'Nowe powiadomienie', url: '/' };
@@ -13,11 +13,10 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: data.body,
-    icon: '/icon-192x192.png',
+    icon: data.icon || '/icon-192x192.png',
     badge: '/icon-192x192.png',
     vibrate: [100, 50, 100],
     data: { url: data.url || '/', dateOfArrival: Date.now() },
-    // Ten sam tag (lodowka + rodzaj alarmu): "OK" zastepuje wczesniejszy "ALARM" zamiast dokladac kolejne
     tag: data.tag || 'smart-fridge',
     renotify: true,
   };

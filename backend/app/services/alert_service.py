@@ -41,6 +41,20 @@ def _active(fridge_id, kind, user_id=None):
     return Alert.query.filter_by(fridge_id=fridge_id, kind=kind, user_id=user_id, ended_at=None).first()
 
 
+def _icon(title_prefix, kind):
+    if title_prefix == "OK":
+        return "ok"
+    if title_prefix == "W CZASIE PRZERWY":
+        return "outage"
+    if kind == KIND_HIGH:
+        return "alarm-high"
+    if kind == KIND_LOW:
+        return "alarm-low"
+    if kind == KIND_OFFLINE:
+        return "offline"
+    return "fault-sensor"
+
+
 def _notify(user, fridge, prefs, title_prefix, body, kind):
     if not user.notifications_enabled or not user.is_active:
         return
@@ -50,6 +64,7 @@ def _notify(user, fridge, prefs, title_prefix, body, kind):
         body=body,
         url=f"/fridges/{fridge.id}",
         tag=f"{fridge.id}-{kind}",
+        icon=f"/icons/{_icon(title_prefix, kind)}.png",
     )
 
 
